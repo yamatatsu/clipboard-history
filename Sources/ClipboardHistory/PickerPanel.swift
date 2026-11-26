@@ -251,7 +251,11 @@ extension PickerPanel: NSTableViewDataSource, NSTableViewDelegate {
     func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
         let entry = visible[row]
         let label = NSTextField(labelWithString: "")
+        // 長い文字列は折り返さず、行の幅に収まらない分を末尾「…」で省略する。
+        // attributedStringValue を使う行では段落スタイルが優先されるため、そちらにも同じ設定を入れる。
         label.lineBreakMode = .byTruncatingTail
+        label.maximumNumberOfLines = 1
+        label.cell?.truncatesLastVisibleLine = true
         label.toolTip = entry.tooltip
 
         if entry.isHeader {
@@ -259,16 +263,20 @@ extension PickerPanel: NSTableViewDataSource, NSTableViewDelegate {
             label.font = .boldSystemFont(ofSize: NSFont.smallSystemFontSize)
             label.textColor = .secondaryLabelColor
         } else {
+            let paragraph = NSMutableParagraphStyle()
+            paragraph.lineBreakMode = .byTruncatingTail
             let text = NSMutableAttributedString()
             if let n = number(forRow: row) {
                 text.append(NSAttributedString(string: "\(n)  ", attributes: [
                     .foregroundColor: NSColor.tertiaryLabelColor,
                     .font: NSFont.monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular),
+                    .paragraphStyle: paragraph,
                 ]))
             }
             text.append(NSAttributedString(string: entry.title, attributes: [
                 .font: NSFont.systemFont(ofSize: NSFont.systemFontSize),
                 .foregroundColor: NSColor.labelColor,
+                .paragraphStyle: paragraph,
             ]))
             label.attributedStringValue = text
         }
